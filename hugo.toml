@@ -20,7 +20,8 @@ buildDrafts = false
   name = "Naoko Reeves"
 
 [params]
-  custom_css = ["css/post-content.css"]
+  custom_css = ["css/post-content.css", "css/recipe-stepper.css"]
+  custom_js  = ["js/recipe-stepper.js"]
   header_image = "images/lake-louise.jpeg"
   SEOTitle = "the art of simplicity | Naoko Reeves"
   description = "Writing about software, food, life. I enjoy building software, care about being green, and run ultras on the side."
@@ -68,6 +69,9 @@ buildDrafts = false
   [[params.additional_menus]]
     title = "life"
     href  = "/categories/life/"
+  [[params.additional_menus]]
+    title = "recipe"
+    href  = "/categories/recipe/"
   [[params.additional_menus]]
     title = "BASK IN NATURE"
     href  = "/tags/bask-in-nature/"

@@ -1,0 +1,477 @@
+/* Interactive recipe checklist and step-by-step cook mode.
+   Loaded via params.custom_css in hugo.toml.
+
+   Note: cleanwhite's dark-mode theme-variables.css sets `!important` blue
+   background/border/color on `[data-theme="dark"] button` and `button:hover`.
+   All button selectors here scope under `.post-container .recipe-widget` with
+   `!important` on those three properties so active, completed, and secondary
+   controls stay clearly differentiated in both light and dark themes. */
+
+.recipe-widget {
+  --rw-bg: #fbfaf8;
+  --rw-card: #ffffff;
+  --rw-border: #dfd8cf;
+  --rw-text: #2a2420;
+  --rw-muted: #6d6259;
+  --rw-accent: #5c3a28;
+  --rw-accent-hover: #472b1c;
+  --rw-accent-fg: #ffffff;
+  --rw-accent-soft: #f3ece6;
+  --rw-done-bg: #edf5ef;
+  --rw-done-border: #9bc4a7;
+  --rw-done-text: #1f5c34;
+  --rw-pill-bg: #f1ede8;
+  margin: 1.5rem 0 2rem;
+  color: var(--rw-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .recipe-widget {
+    --rw-bg: #131b2b;
+    --rw-card: #1a2438;
+    --rw-border: rgba(164, 192, 232, 0.26);
+    --rw-text: #e8eef7;
+    --rw-muted: #9eb0ca;
+    --rw-accent: #d3966e;
+    --rw-accent-hover: #e1a883;
+    --rw-accent-fg: #141923;
+    --rw-accent-soft: rgba(211, 150, 110, 0.16);
+    --rw-done-bg: rgba(74, 176, 112, 0.18);
+    --rw-done-border: rgba(108, 206, 144, 0.5);
+    --rw-done-text: #8ce3ac;
+    --rw-pill-bg: #223049;
+  }
+}
+
+[data-theme="dark"] .recipe-widget {
+  --rw-bg: #131b2b;
+  --rw-card: #1a2438;
+  --rw-border: rgba(164, 192, 232, 0.26);
+  --rw-text: #e8eef7;
+  --rw-muted: #9eb0ca;
+  --rw-accent: #d3966e;
+  --rw-accent-hover: #e1a883;
+  --rw-accent-fg: #141923;
+  --rw-accent-soft: rgba(211, 150, 110, 0.16);
+  --rw-done-bg: rgba(74, 176, 112, 0.18);
+  --rw-done-border: rgba(108, 206, 144, 0.5);
+  --rw-done-text: #8ce3ac;
+  --rw-pill-bg: #223049;
+}
+
+.recipe-ingredients {
+  background: var(--rw-bg);
+  border: 1px solid var(--rw-border);
+  border-radius: 10px;
+  padding: 1.25rem 1.4rem;
+}
+
+.recipe-ingredients .rw-group-title {
+  margin: 1.15rem 0 0.55rem;
+  font-size: 1.02em;
+  font-weight: 700;
+  color: var(--rw-accent);
+}
+
+.recipe-ingredients .rw-group-title:first-of-type {
+  margin-top: 0.1rem;
+}
+
+.recipe-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.recipe-checklist li {
+  margin: 0.35rem 0;
+}
+
+.recipe-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+  font-weight: 400;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--rw-text);
+}
+
+.recipe-checklist input[type="checkbox"] {
+  margin-top: 0.32rem;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--rw-accent);
+  cursor: pointer;
+}
+
+.recipe-checklist label.is-checked {
+  color: var(--rw-muted);
+  text-decoration: line-through;
+}
+
+.recipe-stepper {
+  background: var(--rw-bg);
+  border: 1px solid var(--rw-border);
+  border-radius: 12px;
+  padding: 1.25rem 1.35rem;
+}
+
+.rw-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.rw-progress-label {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--rw-text);
+}
+
+.rw-progress-sub {
+  color: var(--rw-muted);
+  font-weight: 400;
+  margin-left: 0.35rem;
+}
+
+.rw-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.post-container .recipe-widget button.rw-mode-btn,
+.post-container .recipe-widget button.rw-reset-btn {
+  appearance: none;
+  border: 1px solid var(--rw-border) !important;
+  background: var(--rw-card) !important;
+  color: var(--rw-text) !important;
+  border-radius: 999px;
+  padding: 0.32rem 0.82rem;
+  font-size: 0.82em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.post-container .recipe-widget button.rw-mode-btn:hover,
+.post-container .recipe-widget button.rw-reset-btn:hover {
+  background: var(--rw-accent-soft) !important;
+  border-color: var(--rw-accent) !important;
+  color: var(--rw-text) !important;
+}
+
+.post-container .recipe-widget button.rw-mode-btn[aria-pressed="true"],
+.post-container .recipe-widget button.rw-mode-btn[aria-pressed="true"]:hover {
+  background: var(--rw-accent) !important;
+  border-color: var(--rw-accent) !important;
+  color: var(--rw-accent-fg) !important;
+}
+
+.rw-bar-track {
+  width: 100%;
+  height: 7px;
+  background: var(--rw-pill-bg);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.rw-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--rw-accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.rw-step-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+}
+
+.post-container .recipe-widget button.rw-dot {
+  appearance: none;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 0.45rem;
+  border-radius: 7px;
+  border: 1px solid var(--rw-border) !important;
+  background: var(--rw-card) !important;
+  color: var(--rw-muted) !important;
+  font-size: 0.8em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.post-container .recipe-widget button.rw-dot:hover {
+  background: var(--rw-accent-soft) !important;
+  border-color: var(--rw-accent) !important;
+  color: var(--rw-text) !important;
+}
+
+.post-container .recipe-widget button.rw-dot.is-done,
+.post-container .recipe-widget button.rw-dot.is-done:hover {
+  background: var(--rw-done-bg) !important;
+  border-color: var(--rw-done-border) !important;
+  color: var(--rw-done-text) !important;
+}
+
+.post-container .recipe-widget button.rw-dot.is-active,
+.post-container .recipe-widget button.rw-dot.is-active:hover {
+  background: var(--rw-accent) !important;
+  border-color: var(--rw-accent) !important;
+  color: var(--rw-accent-fg) !important;
+}
+
+.rw-steps-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rw-step {
+  background: var(--rw-card);
+  border: 1px solid var(--rw-border);
+  border-radius: 10px;
+  padding: 1.2rem 1.3rem;
+}
+
+.recipe-stepper.is-single .rw-step {
+  display: none;
+}
+
+.recipe-stepper.is-single .rw-step.is-active {
+  display: block;
+}
+
+.rw-step.is-done {
+  border-color: var(--rw-done-border);
+}
+
+.rw-step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.rw-phase-badge {
+  display: inline-block;
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--rw-accent-soft);
+  color: var(--rw-accent);
+}
+
+.rw-step-status {
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--rw-muted);
+}
+
+.rw-step.is-done .rw-step-status {
+  color: var(--rw-done-text);
+}
+
+.rw-step-title {
+  margin: 0 0 0.55rem;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--rw-text);
+}
+
+.rw-step-body {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.65;
+  color: var(--rw-text);
+}
+
+.rw-timer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--rw-border);
+}
+
+.post-container .recipe-widget button.rw-timer-btn {
+  appearance: none;
+  border: 1px solid var(--rw-accent) !important;
+  background: var(--rw-accent-soft) !important;
+  color: var(--rw-accent) !important;
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-container .recipe-widget button.rw-timer-btn:hover {
+  background: var(--rw-accent) !important;
+  border-color: var(--rw-accent) !important;
+  color: var(--rw-accent-fg) !important;
+}
+
+.rw-timer-display {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--rw-text);
+}
+
+.post-container .recipe-widget button.rw-timer-reset {
+  appearance: none;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--rw-muted) !important;
+  font-size: 0.84em;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+}
+
+.post-container .recipe-widget button.rw-timer-reset:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--rw-text) !important;
+}
+
+.rw-nav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.post-container .recipe-widget button.rw-btn-secondary {
+  appearance: none;
+  border: 1px solid var(--rw-border) !important;
+  background: var(--rw-card) !important;
+  color: var(--rw-text) !important;
+  border-radius: 8px;
+  padding: 0.65rem 1.05rem;
+  font-size: 0.94em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-container .recipe-widget button.rw-btn-secondary:hover:not(:disabled) {
+  background: var(--rw-accent-soft) !important;
+  border-color: var(--rw-accent) !important;
+  color: var(--rw-text) !important;
+}
+
+.post-container .recipe-widget button.rw-btn-secondary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.post-container .recipe-widget button.rw-btn-primary {
+  appearance: none;
+  border: 1px solid var(--rw-accent) !important;
+  background: var(--rw-accent) !important;
+  color: var(--rw-accent-fg) !important;
+  border-radius: 8px;
+  padding: 0.7rem 1.35rem;
+  font-size: 0.96em;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: auto;
+  transition: background 0.15s ease;
+}
+
+.post-container .recipe-widget button.rw-btn-primary:hover {
+  background: var(--rw-accent-hover) !important;
+  border-color: var(--rw-accent-hover) !important;
+  color: var(--rw-accent-fg) !important;
+}
+
+.rw-step-inline-toggle {
+  display: none;
+  margin-top: 0.75rem;
+}
+
+.post-container .recipe-stepper:not(.is-single) button.rw-step-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--rw-border) !important;
+  background: var(--rw-bg) !important;
+  color: var(--rw-text) !important;
+  border-radius: 7px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.84em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-container .recipe-stepper:not(.is-single) button.rw-step-inline-toggle:hover {
+  background: var(--rw-accent-soft) !important;
+  border-color: var(--rw-accent) !important;
+  color: var(--rw-text) !important;
+}
+
+.post-container .recipe-stepper:not(.is-single) .rw-step.is-done button.rw-step-inline-toggle,
+.post-container .recipe-stepper:not(.is-single) .rw-step.is-done button.rw-step-inline-toggle:hover {
+  background: var(--rw-done-bg) !important;
+  border-color: var(--rw-done-border) !important;
+  color: var(--rw-done-text) !important;
+}
+
+.recipe-stepper:not(.is-single) .rw-nav-bar {
+  display: none;
+}
+
+.rw-complete-banner {
+  display: none;
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 9px;
+  background: var(--rw-done-bg);
+  border: 1px solid var(--rw-done-border);
+  color: var(--rw-done-text);
+  font-weight: 600;
+}
+
+.rw-complete-banner.is-visible {
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .recipe-stepper,
+  .recipe-ingredients {
+    padding: 1rem;
+  }
+  .rw-step {
+    padding: 1rem;
+  }
+  .post-container .recipe-widget button.rw-btn-primary {
+    width: 100%;
+    text-align: center;
+  }
+}
