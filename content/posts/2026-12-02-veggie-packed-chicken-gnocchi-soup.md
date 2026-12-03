@@ -7,11 +7,11 @@ tags: ["soup", "chicken", "gnocchi", "weeknight"]
 categories: ["recipe"]
 cover:
   image: "/images/2026-12-02/chicken-gnocchi-soup.jpg"
-  alt: "A stoneware bowl of creamy chicken gnocchi soup loaded with carrots, celery, mushrooms, zucchini, sun-dried tomatoes, and baby spinach"
+  alt: "A stoneware bowl of creamy chicken gnocchi soup loaded with carrots, celery, mushrooms, sun-dried tomatoes, and baby spinach"
   relative: false
 ---
 
-![Creamy chicken gnocchi soup packed with carrots, celery, mushrooms, zucchini, sun-dried tomatoes, and spinach](/images/2026-12-02/chicken-gnocchi-soup.jpg)
+![Creamy chicken gnocchi soup packed with carrots, celery, mushrooms, sun-dried tomatoes, and spinach](/images/2026-12-02/chicken-gnocchi-soup.jpg)
 *Placeholder image until I cook my next batch.*
 
 I was looking at two popular chicken gnocchi soup recipes — [Half Baked Harvest's creamy gnocchi chicken soup](https://www.halfbakedharvest.com/gnocchi-chicken-soup/) and [The Cozy Cook's chicken gnocchi soup](https://thecozycook.com/chicken-gnocchi-soup/) — and wanted a version that keeps all the cozy, creamy flavor while packing in a lot more vegetables.
