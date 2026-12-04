@@ -79,11 +79,11 @@ buildDrafts = false
     title = "TAGS"
     href  = "/tags/"
   [[params.additional_menus]]
+    title = "APPS"
+    href  = "/projects/"
+  [[params.additional_menus]]
     title = "ABOUT"
     href  = "/about/"
-  [[params.additional_menus]]
-    title = "PYTHON DICT TO JSON"
-    href  = "/pydict_to_json/"
 
 [markup]
   [markup.goldmark.renderer]
